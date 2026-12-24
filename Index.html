@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Everything. One Place.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f4f6ff;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #242b40}
+.logo{font-size:25px;font-weight:900;letter-spacing:3px;color:#8b9cff}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:#222b45;color:white}
+button:hover{background:#4858a0}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+section{display:none}
+section.active{display:block}
+.hero{padding:45px 25px;background:linear-gradient(130deg,#18244b,#25204b);border-radius:22px;margin-bottom:25px}
+h1{font-size:42px;margin:0 0 12px}
+p{color:#b8c1d9;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#151c2e;border:1px solid #29334d;border-radius:16px;padding:22px}
+.card h3{margin-top:0}
+input{padding:14px;border-radius:10px;border:1px solid #39435e;background:#101729;color:white;width:100%;margin:8px 0}
+.searchrow{display:flex;gap:8px}
+.searchrow button{white-space:nowrap}
+#board{display:grid;grid-template-columns:repeat(3,85px);gap:8px;margin-top:18px}
+.cell{height:85px;font-size:30px;background:#202b48}
+#chatlog{height:250px;overflow:auto;background:#101729;border-radius:12px;padding:12px;margin:12px 0}
+footer{text-align:center;padding:30px;color:#78839e}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NEXUS</div>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('browser')">Browser</button>
+<button onclick="show('ai')">NEXUS AI</button>
+<button onclick="show('chat')">Chat</button>
+<button onclick="show('games')">Games</button>
+</nav>
+</header>
+
+<main>
+<section id="home" class="active">
+<div class="hero">
+<h1>Everything. One Place.</h1>
+<p>Welcome to NEXUS — your all-in-one digital space.</p>
+<button onclick="show('browser')">Explore NEXUS</button>
+</div>
+<div class="grid">
+<div class="card"><h3>🌐 Browser</h3><p>Search the web and open websites.</p><button onclick="show('browser')">Open Browser</button></div>
+<div class="card"><h3>✨ NEXUS AI</h3><p>Your AI assistant space.</p><button onclick="show('ai')">Open AI</button></div>
+<div class="card"><h3>💬 Chat</h3><p>A place for conversations.</p><button onclick="show('chat')">Open Chat</button></div>
+<div class="card"><h3>🎮 Games</h3><p>Play games in NEXUS.</p><button onclick="show('games')">Open Games</button></div>
+</div>
+</section>
+
+<section id="browser">
+<h1>🌐 NEXUS Browser</h1>
+<p>Search the web or enter a website address.</p>
+<div class="searchrow">
+<input id="search" placeholder="Search or enter a website">
+<button onclick="searchWeb()">Go</button>
+</div>
+</section>
+
+<section id="ai">
+<h1>✨ NEXUS AI</h1>
+<p>The AI interface is ready. A secure server connection is still needed to make AI responses work.</p>
+<div class="card">
+<p>Welcome to NEXUS AI.</p>
+<input id="aiquestion" placeholder="What would you like help with?">
+<button onclick="alert('NEXUS AI needs its secure server connection before it can answer.')">Send</button>
+</div>
+</section>
+
+<section id="chat">
+<h1>💬 NEXUS Chat</h1>
+<p>This is a local demo. Messages are not sent to other users yet.</p>
+<div id="chatlog">Welcome to the NEXUS chat demo!</div>
+<input id="message" placeholder="Write a message">
+<button onclick="sendMessage()">Send</button>
+</section>
+
+<section id="games">
+<h1>🎮 NEXUS Games</h1>
+<p>Try the first game. More properly licensed games can be added later.</p>
+<div class="card">
+<h3>Tic-Tac-Toe</h3>
+<p id="status">Player X's turn</p>
+<div id="board"></div>
+<button onclick="resetGame()">Restart Game</button>
+</div>
+</section>
+</main>
+
+<footer>NEXUS © 2026 · Everything. One Place.</footer>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function searchWeb(){
+let q=document.getElementById('search').value.trim();
+if(!q)return;
+let url=/^https?:\/\//i.test(q)?q:
+(/^[\w-]+\.[a-z]{2,}/i.test(q)?'https://'+q:'https://www.google.com/search?q='+encodeURIComponent(q));
+window.open(url,'_blank','noopener');
+}
+function sendMessage(){
+let input=document.getElementById('message');
+if(!input.value.trim())return;
+let line=document.createElement('p');
+line.textContent='You: '+input.value;
+document.getElementById('chatlog').appendChild(line);
+input.value='';
+}
+let cells=Array(9).fill('');
+let player='X',finished=false;
+function drawBoard(){
+let board=document.getElementById('board');
+board.innerHTML='';
+cells.forEach((value,i)=>{
+let b=document.createElement('button');
+b.className='cell';
+b.textContent=value;
+b.onclick=()=>play(i);
+board.appendChild(b);
+});
+}
+function play(i){
+if(cells[i]||finished)return;
+cells[i]=player;
+let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let won=wins.some(w=>w.every(n=>cells[n]===player));
+if(won){document.getElementById('status').textContent='Player '+player+' wins!';finished=true;}
+else if(cells.every(Boolean)){document.getElementById('status').textContent='It is a tie!';finished=true;}
+else{player=player==='X'?'O':'X';document.getElementById('status').textContent="Player "+player+"'s turn";}
+drawBoard();
+}
+function resetGame(){
+cells=Array(9).fill('');
+player='X';finished=false;
+document.getElementById('status').textContent="Player X's turn";
+drawBoard();
+}
+drawBoard();
+</script>
+</body>
+</html>
